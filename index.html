@@ -1,0 +1,1677 @@
+Copy<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kokoro-Q - 量子マッチングアプリ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --quantum-primary: #667eea;
+            --quantum-secondary: #764ba2;
+            --quantum-glow: #a8edea;
+            --quantum-accent: #fed6e3;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #f5576c;
+            --bg-dark: #0a0e27;
+            --bg-light: #f5f7fa;
+            --text-dark: #2d3436;
+            --text-light: #636e72;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            overflow-x: hidden;
+            color: white;
+        }
+
+        /* 量子背景エフェクト */
+        .quantum-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .quantum-particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--quantum-glow);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--quantum-glow);
+            animation: quantumFloat 20s infinite ease-in-out;
+        }
+
+        @keyframes quantumFloat {
+            0%, 100% {
+                transform: translate(0, 0);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% {
+                transform: translate(var(--tx), var(--ty));
+                opacity: 0;
+            }
+        }
+
+        .quantum-wave {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, 
+                rgba(102, 126, 234, 0.1) 0%, 
+                transparent 50%);
+            animation: waveExpand 8s infinite ease-out;
+        }
+
+        @keyframes waveExpand {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        /* アプリコンテナ */
+        .app {
+            max-width: 430px;
+            margin: 0 auto;
+            background: rgba(10, 14, 39, 0.95);
+            min-height: 100vh;
+            position: relative;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 50px rgba(102, 126, 234, 0.3);
+        }
+
+        /* 量子ヘッダー */
+        .quantum-header {
+            background: linear-gradient(135deg, 
+                rgba(102, 126, 234, 0.9) 0%, 
+                rgba(118, 75, 162, 0.9) 100%);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quantum-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.2), 
+                transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 200%; }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .quantum-logo {
+            width: 45px;
+            height: 45px;
+            position: relative;
+        }
+
+        .quantum-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: quantumSpin 3s linear infinite;
+        }
+
+        .quantum-ring:nth-child(2) {
+            animation-delay: 1s;
+            animation-direction: reverse;
+        }
+
+        .quantum-ring:nth-child(3) {
+            animation-delay: 2s;
+        }
+
+        @keyframes quantumSpin {
+            0% { transform: rotateY(0deg) rotateX(30deg); }
+            100% { transform: rotateY(360deg) rotateX(30deg); }
+        }
+
+        .quantum-core {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+            animation: corePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes corePulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.8); }
+            50% { box-shadow: 0 0 40px rgba(255, 255, 255, 1); }
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .header-subtitle {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        /* 量子ステータスバー */
+        .quantum-status-bar {
+            background: rgba(168, 237, 234, 0.1);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .quantum-indicator {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--success);
+            animation: quantumBlink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes quantumBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .qpu-status {
+            font-size: 11px;
+            color: var(--quantum-glow);
+        }
+
+        /* ページコンテナ */
+        .page {
+            display: none;
+            min-height: calc(100vh - 180px);
+            padding-bottom: 80px;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 量子計算モニター */
+        .quantum-monitor {
+            background: linear-gradient(135deg, 
+                rgba(102, 126, 234, 0.15) 0%, 
+                rgba(118, 75, 162, 0.15) 100%);
+            margin: 15px;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quantum-monitor::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--quantum-glow), 
+                transparent);
+            animation: scanLine 2s linear infinite;
+        }
+
+        @keyframes scanLine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .monitor-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--quantum-glow);
+        }
+
+        /* 量子回路可視化 */
+        .quantum-circuit {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .circuit-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .qubit-line {
+            flex: 1;
+            height: 2px;
+            background: rgba(102, 126, 234, 0.5);
+            position: relative;
+        }
+
+        .quantum-gate {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--quantum-primary) 0%, var(--quantum-secondary) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+            animation: gateActivate 2s ease-in-out infinite;
+        }
+
+        @keyframes gateActivate {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(102, 126, 234, 0.5); }
+            50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(102, 126, 234, 0.8); }
+        }
+
+        .qubit-label {
+            width: 60px;
+            font-size: 11px;
+            color: var(--text-light);
+        }
+
+        .measurement {
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--quantum-glow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        /* プロフィールカード（量子強化版） */
+        .discover-container {
+            padding: 20px;
+        }
+
+        .quantum-filter-panel {
+            background: linear-gradient(135deg, 
+                rgba(168, 237, 234, 0.2) 0%, 
+                rgba(254, 214, 227, 0.2) 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(168, 237, 234, 0.3);
+        }
+
+        .filter-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--quantum-glow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .filter-chip:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--quantum-glow);
+        }
+
+        .filter-chip.active {
+            background: linear-gradient(135deg, var(--quantum-primary) 0%, var(--quantum-secondary) 100%);
+            border-color: var(--quantum-glow);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .card-stack {
+            position: relative;
+            width: 100%;
+            height: 520px;
+            margin: 20px 0;
+        }
+
+        .profile-card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.1) 0%, 
+                rgba(255, 255, 255, 0.05) 100%);
+            border-radius: 25px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: grab;
+        }
+
+        .profile-card:active {
+            cursor: grabbing;
+        }
+
+        .profile-image {
+            width: 100%;
+            height: 65%;
+            position: relative;
+            background: linear-gradient(135deg, 
+                rgba(102, 126, 234, 0.3) 0%, 
+                rgba(118, 75, 162, 0.3) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+        }
+
+        .quantum-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(10, 14, 39, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid var(--quantum-glow);
+            box-shadow: 0 0 20px rgba(168, 237, 234, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--quantum-glow);
+        }
+
+        .quantum-pulse-badge {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                transform: scale(1); 
+                box-shadow: 0 0 10px var(--success);
+            }
+            50% { 
+                transform: scale(1.3); 
+                box-shadow: 0 0 20px var(--success);
+            }
+        }
+
+        .compatibility-overlay {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(10, 14, 39, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 12px 18px;
+            border-radius: 15px;
+            border: 1px solid var(--quantum-primary);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .compatibility-value {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--quantum-glow) 0%, var(--quantum-accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .compatibility-label {
+            font-size: 10px;
+            color: var(--quantum-glow);
+            margin-top: 3px;
+        }
+
+        .profile-info {
+            padding: 20px;
+        }
+
+        .profile-name {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .profile-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .tag {
+            background: rgba(102, 126, 234, 0.2);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        /* 量子コンパチビリティメーター */
+        .compatibility-meter {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+        }
+
+        .meter-label {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .meter-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .meter-fill {
+            height: 100%;
+            background: linear-gradient(90deg, 
+                var(--quantum-primary) 0%, 
+                var(--quantum-glow) 50%, 
+                var(--quantum-accent) 100%);
+            border-radius: 4px;
+            position: relative;
+            animation: meterGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes meterGlow {
+            0%, 100% { box-shadow: 0 0 10px rgba(102, 126, 234, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.8); }
+        }
+
+        .meter-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.3) 50%, 
+                transparent 100%);
+            animation: particleFlow 1.5s linear infinite;
+        }
+
+        @keyframes particleFlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+
+        /* スワイプアクション */
+        .swipe-actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        .swipe-btn {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            border: 2px solid rgba(102, 126, 234, 0.5);
+            background: rgba(10, 14, 39, 0.8);
+            backdrop-filter: blur(10px);
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .swipe-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .swipe-btn:active {
+            transform: scale(0.95);
+        }
+
+        .swipe-btn.pass {
+            border-color: var(--danger);
+        }
+
+        .swipe-btn.pass:hover {
+            background: rgba(245, 87, 108, 0.2);
+            box-shadow: 0 0 30px rgba(245, 87, 108, 0.6);
+        }
+
+        .swipe-btn.like {
+            border-color: var(--success);
+        }
+
+        .swipe-btn.like:hover {
+            background: rgba(76, 175, 80, 0.2);
+            box-shadow: 0 0 30px rgba(76, 175, 80, 0.6);
+        }
+
+        .swipe-btn.super-like {
+            border-color: var(--quantum-glow);
+            width: 55px;
+            height: 55px;
+            font-size: 24px;
+        }
+
+        .swipe-btn.super-like:hover {
+            background: rgba(168, 237, 234, 0.2);
+            box-shadow: 0 0 30px rgba(168, 237, 234, 0.8);
+        }
+
+        /* 量子解析ダッシュボード */
+        .quantum-dashboard {
+            padding: 20px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, 
+                rgba(102, 126, 234, 0.15) 0%, 
+                rgba(118, 75, 162, 0.15) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .metric-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--quantum-glow) 0%, var(--quantum-accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        /* 量子vs古典比較 */
+        .comparison-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .comparison-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--quantum-glow);
+        }
+
+        .comparison-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+
+        .comparison-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .comparison-method {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .comparison-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .quantum-value {
+            color: var(--quantum-glow);
+        }
+
+        .classical-value {
+            color: var(--warning);
+        }
+
+        .vs-divider {
+            font-size: 14px;
+            color: var(--text-light);
+            padding: 0 15px;
+        }
+
+        /* チュートリアルカード */
+        .tutorial-card {
+            background: linear-gradient(135deg, 
+                rgba(168, 237, 234, 0.15) 0%, 
+                rgba(254, 214, 227, 0.15) 100%);
+            border: 1px solid rgba(168, 237, 234, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 15px;
+        }
+
+        .tutorial-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .tutorial-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--quantum-primary) 0%, var(--quantum-secondary) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .tutorial-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--quantum-glow);
+        }
+
+        .tutorial-content {
+            font-size: 13px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 15px;
+        }
+
+        .tutorial-highlight {
+            background: rgba(102, 126, 234, 0.2);
+            padding: 12px;
+            border-radius: 12px;
+            border-left: 3px solid var(--quantum-primary);
+            font-size: 12px;
+            margin: 10px 0;
+        }
+
+        /* タブバー */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 430px;
+            width: 100%;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid rgba(102, 126, 234, 0.3);
+            z-index: 1000;
+        }
+
+        .tab-item {
+            flex: 1;
+            text-align: center;
+            padding: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            background: none;
+            color: white;
+        }
+
+        .tab-icon {
+            font-size: 24px;
+            margin-bottom: 3px;
+            display: block;
+            transition: all 0.3s;
+            filter: grayscale(1) opacity(0.5);
+        }
+
+        .tab-label {
+            font-size: 11px;
+            color: var(--text-light);
+            transition: color 0.3s;
+        }
+
+        .tab-item.active .tab-icon {
+            filter: grayscale(0) opacity(1);
+            transform: scale(1.1);
+            text-shadow: 0 0 20px currentColor;
+        }
+
+        .tab-item.active .tab-label {
+            color: var(--quantum-glow);
+            font-weight: 600;
+        }
+
+        /* モーダル */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, 
+                rgba(10, 14, 39, 0.95) 0%, 
+                rgba(10, 14, 39, 0.98) 100%);
+            border: 2px solid var(--quantum-glow);
+            border-radius: 25px;
+            max-width: 350px;
+            width: 90%;
+            padding: 30px;
+            text-align: center;
+            animation: modalSlideUp 0.5s ease;
+            box-shadow: 0 0 50px rgba(168, 237, 234, 0.5);
+        }
+
+        @keyframes modalSlideUp {
+            from { 
+                transform: translateY(50px) scale(0.9); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateY(0) scale(1); 
+                opacity: 1; 
+            }
+        }
+
+        .modal-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: modalIconPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes modalIconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--quantum-glow) 0%, var(--quantum-accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-text {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--quantum-primary) 0%, var(--quantum-secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.8);
+        }
+
+        /* ローディングアニメーション */
+        .quantum-loading {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .loading-rings {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .loading-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px solid transparent;
+            border-top-color: var(--quantum-glow);
+            border-radius: 50%;
+            animation: ringRotate 1.5s linear infinite;
+        }
+
+        .loading-ring:nth-child(2) {
+            animation-delay: 0.3s;
+            border-top-color: var(--quantum-primary);
+        }
+
+        .loading-ring:nth-child(3) {
+            animation-delay: 0.6s;
+            border-top-color: var(--quantum-accent);
+        }
+
+        @keyframes ringRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 14px;
+            color: var(--quantum-glow);
+            margin-top: 10px;
+        }
+
+        /* リアルタイム波形 */
+        .waveform-display {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            height: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wave-canvas {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            gap: 3px;
+        }
+
+        .wave-bar {
+            flex: 1;
+            background: linear-gradient(180deg, 
+                var(--quantum-glow) 0%, 
+                var(--quantum-primary) 100%);
+            border-radius: 2px;
+            animation: waveOscillate 1s ease-in-out infinite;
+            box-shadow: 0 0 10px var(--quantum-glow);
+        }
+
+        @keyframes waveOscillate {
+            0%, 100% { height: 30%; }
+            50% { height: 80%; }
+        }
+
+        /* 空状態 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .empty-text {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        /* スクロールバー */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--quantum-primary) 0%, var(--quantum-secondary) 100%);
+            border-radius: 3px;
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 380px) {
+            .card-stack {
+                height: 480px;
+            }
+            
+            .swipe-btn {
+                width: 55px;
+                height: 55px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 量子背景 -->
+    <div class="quantum-background" id="quantumBg"></div>
+
+    <div class="app">
+        <!-- 量子ヘッダー -->
+        <div class="quantum-header">
+            <div class="header-content">
+                <div class="header-title-section">
+                    <div class="quantum-logo">
+                        <div class="quantum-ring"></div>
+                        <div class="quantum-ring"></div>
+                        <div class="quantum-ring"></div>
+                        <div class="quantum-core"></div>
+                    </div>
+                    <div>
+                        <div class="header-title">KOKORO-Q</div>
+                        <div class="header-subtitle">量子エンタングルメント</div>
+                    </div>
+                </div>
+                <button class="icon-btn" onclick="showInfo()" style="background: rgba(255,255,255,0.2); border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer; color: white;">ℹ️</button>
+            </div>
+        </div>
+
+        <!-- 量子ステータスバー -->
+        <div class="quantum-status-bar">
+            <div class="status-item">
+                <div class="quantum-indicator"></div>
+                <span>QPU: アクティブ</span>
+            </div>
+            <div class="status-item">
+                <span class="qpu-status">🌡️ ノイズ率: 0.03%</span>
+            </div>
+            <div class="status-item">
+                <span class="qpu-status">⚡ 127 Qubits</span>
+            </div>
+        </div>
+
+        <!-- ディスカバリーページ -->
+        <div class="page active" id="discoverPage">
+            <div class="discover-container">
+                <!-- 量子フィルターパネル -->
+                <div class="quantum-filter-panel">
+                    <div class="filter-title">
+                        <span style="font-size: 16px;">⚛️</span>
+                        量子感情フィルター
+                    </div>
+                    <div class="filter-options">
+                        <button class="filter-chip active" data-filter="all">すべて</button>
+                        <button class="filter-chip" data-filter="happy">😊 幸福</button>
+                        <button class="filter-chip" data-filter="relax">😌 リラックス</button>
+                        <button class="filter-chip" data-filter="excited">🔥 興奮</button>
+                        <button class="filter-chip" data-filter="compatible">💫 高相性</button>
+                    </div>
+                </div>
+
+                <!-- カードスタック -->
+                <div class="card-stack" id="cardStack"></div>
+
+                <!-- スワイプアクション -->
+                <div class="swipe-actions">
+                    <button class="swipe-btn pass" onclick="swipeCard('nope')">✕</button>
+                    <button class="swipe-btn super-like" onclick="swipeCard('superlike')">⭐</button>
+                    <button class="swipe-btn like" onclick="swipeCard('like')">❤️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 量子解析ページ -->
+        <div class="page" id="quantumPage">
+            <div class="quantum-dashboard">
+                <!-- チュートリアルカード -->
+                <div class="tutorial-card">
+                    <div class="tutorial-header">
+                        <div class="tutorial-icon">🎓</div>
+                        <div class="tutorial-title">量子優位性とは？</div>
+                    </div>
+                    <div class="tutorial-content">
+                        Kokoro-Qは、従来のAIでは不可能だった<strong>生体信号の時周波数解析</strong>と<strong>量子機械学習</strong>を組み合わせています。
+                    </div>
+                    <div class="tutorial-highlight">
+                        💡 <strong>なぜ量子？</strong><br>
+                        通常のコンピュータでは数時間かかる相性計算を、量子コンピュータは数秒で実行。心拍・皮膚電位などの複雑な波形データを瞬時に解析できます。
+                    </div>
+                </div>
+
+                <!-- 量子計算モニター -->
+                <div class="quantum-monitor">
+                    <div class="monitor-title">
+                        ⚛️ リアルタイム量子回路
+                    </div>
+                    <div class="quantum-circuit">
+                        <div class="circuit-row">
+                            <div class="qubit-label">|HRV⟩</div>
+                            <div class="qubit-line"></div>
+                            <div class="quantum-gate">H</div>
+                            <div class="qubit-line"></div>
+                            <div class="quantum-gate">RY</div>
+                            <div class="qubit-line"></div>
+                            <div class="measurement">📊</div>
+                        </div>
+                        <div class="circuit-row">
+                            <div class="qubit-label">|SCL⟩</div>
+                            <div class="qubit-line"></div>
+                            <div class="quantum-gate">X</div>
+                            <div class="qubit-line"></div>
+                            <div class="quantum-gate">CX</div>
+                            <div class="qubit-line"></div>
+                            <div class="measurement">📊</div>
+                        </div>
+                        <div class="circuit-row">
+                            <div class="qubit-label">|EEG⟩</div>
+                            <div class="qubit-line"></div>
+                            <div class="quantum-gate">H</div>
+                            <div class="qubit-line"></div>
+                            <div class="quantum-gate">RZ</div>
+                            <div class="qubit-line"></div>
+                            <div class="measurement">📊</div>
+                        </div>
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-light); text-align: center; margin-top: 10px;">
+                        HRV=心拍変動 | SCL=皮膚電位 | EEG=脳波<br>
+                        H=アダマールゲート | RY/RZ=回転ゲート | CX=制御NOTゲート
+                    </div>
+                </div>
+
+                <!-- メトリクスダッシュボード -->
+                <div class="dashboard-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon">🎯</div>
+                        <div class="metric-value">94%</div>
+                        <div class="metric-label">量子精度</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">⚡</div>
+                        <div class="metric-value">0.3s</div>
+                        <div class="metric-label">解析速度</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">🧬</div>
+                        <div class="metric-value">127</div>
+                        <div class="metric-label">Qubits使用</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">💫</div>
+                        <div class="metric-value">89%</div>
+                        <div class="metric-label">相性スコア</div>
+                    </div>
+                </div>
+
+                <!-- 量子vs古典比較 -->
+                <div class="comparison-section">
+                    <div class="comparison-title">⚔️ 量子 vs 古典AI 性能比較</div>
+                    
+                    <div class="comparison-row">
+                        <div class="comparison-item">
+                            <div class="comparison-method">量子ML</div>
+                            <div class="comparison-value quantum-value">0.3秒</div>
+                        </div>
+                        <div class="vs-divider">VS</div>
+                        <div class="comparison-item">
+                            <div class="comparison-method">古典AI</div>
+                            <div class="comparison-value classical-value">12.4秒</div>
+                        </div>
+                    </div>
+
+                    <div class="comparison-row">
+                        <div class="comparison-item">
+                            <div class="comparison-method">量子ML</div>
+                            <div class="comparison-value quantum-value">F1: 94%</div>
+                        </div>
+                        <div class="vs-divider">VS</div>
+                        <div class="comparison-item">
+                            <div class="comparison-method">古典SVM</div>
+                            <div class="comparison-value classical-value">F1: 78%</div>
+                        </div>
+                    </div>
+
+                    <div class="comparison-row">
+                        <div class="comparison-item">
+                            <div class="comparison-method">量子ML</div>
+                            <div class="comparison-value quantum-value">50サンプル</div>
+                        </div>
+                        <div class="vs-divider">VS</div>
+                        <div class="comparison-item">
+                            <div class="comparison-method">古典AI</div>
+                            <div class="comparison-value classical-value">5000サンプル</div>
+                        </div>
+                    </div>
+
+                    <div style="font-size: 11px; color: var(--text-light); text-align: center; margin-top: 15px; line-height: 1.5;">
+                        💡 量子機械学習は<strong>100倍少ないデータ</strong>で<strong>40倍高速</strong>に動作し、<strong>精度が16%向上</strong>しています
+                    </div>
+                </div>
+
+                <!-- リアルタイム波形 -->
+                <div class="quantum-monitor">
+                    <div class="monitor-title">
+                        📡 生体信号リアルタイムモニター
+                    </div>
+                    <div class="waveform-display">
+                        <div class="wave-canvas" id="waveCanvas"></div>
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-light); text-align: center; margin-top: 10px;">
+                        ウェーブレット変換により時間・周波数両軸で解析
+                    </div>
+                </div>
+
+                <!-- チュートリアル: 他との違い -->
+                <div class="tutorial-card">
+                    <div class="tutorial-header">
+                        <div class="tutorial-icon">🔬</div>
+                        <div class="tutorial-title">他のアプリとの違い</div>
+                    </div>
+                    <div class="tutorial-content">
+                        <strong>従来のマッチングアプリ:</strong><br>
+                        趣味・年齢・位置情報などの<strong>静的データ</strong>を古典AIで分析<br><br>
+                        
+                        <strong>Kokoro-Q:</strong><br>
+                        心拍・皮膚電位・脳波などの<strong>動的な生体信号</strong>を量子コンピュータでリアルタイム解析
+                    </div>
+                    <div class="tutorial-highlight">
+                        ⚡ <strong>量子の強み</strong><br>
+                        • 複雑な波形の重ね合わせ状態を同時処理<br>
+                        • 少量データでも高精度な感情推定<br>
+                        • 従来比40倍の高速処理
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- プロフィールページ -->
+        <div class="page" id="profilePage">
+            <div class="quantum-dashboard">
+                <div class="tutorial-card">
+                    <div class="tutorial-header">
+                        <div class="tutorial-icon">👤</div>
+                        <div class="tutorial-title">あなたの量子プロフィール</div>
+                    </div>
+                    <div class="tutorial-content">
+                        過去7日間の生体データから算出された量子状態
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon">😊</div>
+                        <div class="metric-value">87%</div>
+                        <div class="metric-label">平均幸福度</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">💫</div>
+                        <div class="metric-value">142</div>
+                        <div class="metric-label">マッチ数</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">🎵</div>
+                        <div class="metric-value">92%</div>
+                        <div class="metric-label">共鳴率</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">⚛️</div>
+                        <div class="metric-value">1,247</div>
+                        <div class="metric-label">量子解析回数</div>
+                    </div>
+                </div>
+
+                <div class="quantum-monitor">
+                    <div class="monitor-title">
+                        📊 感情履歴グラフ（7日間）
+                    </div>
+                    <div class="waveform-display">
+                        <div class="wave-canvas" id="historyWave"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- タブバー -->
+        <div class="tab-bar">
+            <button class="tab-item active" data-page="discoverPage">
+                <span class="tab-icon">🔍</span>
+                <div class="tab-label">発見</div>
+            </button>
+            <button class="tab-item" data-page="quantumPage">
+                <span class="tab-icon">⚛️</span>
+                <div class="tab-label">量子解析</div>
+            </button>
+            <button class="tab-item" data-page="profilePage">
+                <span class="tab-icon">👤</span>
+                <div class="tab-label">プロフィール</div>
+            </button>
+        </div>
+
+        <!-- マッチモーダル -->
+        <div class="modal" id="matchModal">
+            <div class="modal-content">
+                <div class="modal-icon">💫</div>
+                <div class="modal-title">量子エンタングルメント成立！</div>
+                <div class="modal-text">
+                    <strong id="matchedName"></strong>との感情波形が共鳴しました<br><br>
+                    量子相性スコア: <strong id="matchedScore"></strong><br>
+                    <span style="font-size: 12px; color: var(--text-light);">
+                        127 qubitsを使用して0.3秒で解析完了
+                    </span>
+                </div>
+                <button class="modal-btn" onclick="closeMatchModal()">メッセージを送る 💬</button>
+            </div>
+        </div>
+
+        <!-- 情報モーダル -->
+        <div class="modal" id="infoModal">
+            <div class="modal-content">
+                <div class="modal-icon">🎓</div>
+                <div class="modal-title">Kokoro-Qについて</div>
+                <div class="modal-text" style="text-align: left; font-size: 13px;">
+                    <strong>🔬 量子機械学習の仕組み</strong><br>
+                    ウェアラブルデバイスから取得した心拍・皮膚電位・脳波をウェーブレット変換し、量子カーネルで特徴抽出。量子回路で感情状態を推定します。<br><br>
+                    
+                    <strong>⚡ なぜ量子が必要？</strong><br>
+                    生体信号は非定常で複雑。量子の重ね合わせ状態により、複数の波形パターンを同時処理できます。<br><br>
+                    
+                    <strong>💫 相性計算の秘密</strong><br>
+                    2人の生体データを量子エンタングルメント状態で解析。心拍の同期度や感情の共鳴を瞬時に評価します。
+                </div>
+                <button class="modal-btn" onclick="closeInfoModal()">理解しました</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 量子背景生成
+        function initQuantumBackground() {
+            const bg = document.getElementById('quantumBg');
+            
+            // 量子粒子
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'quantum-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.setProperty('--tx', (Math.random() - 0.5) * 200 + 'px');
+                particle.style.setProperty('--ty', (Math.random() - 0.5) * 200 + 'px');
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                bg.appendChild(particle);
+            }
+
+            // 量子波動
+            setInterval(() => {
+                const wave = document.createElement('div');
+                wave.className = 'quantum-wave';
+                wave.style.left = Math.random() * 100 + '%';
+                wave.style.top = Math.random() * 100 + '%';
+                bg.appendChild(wave);
+                setTimeout(() => wave.remove(), 8000);
+            }, 4000);
+        }
+
+        // 波形生成
+        function generateWaveform(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            container.innerHTML = '';
+            const barCount = 40;
+            
+            for (let i = 0; i < barCount; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'wave-bar';
+                bar.style.animationDelay = (i * 0.05) + 's';
+                bar.style.animationDuration = (0.8 + Math.random() * 0.4) + 's';
+                container.appendChild(bar);
+            }
+        }
+
+        // プロフィールデータ
+        const profiles = [
+            { id: 1, name: '美咲', age: 26, compatibility: 89, emotion: 'happy', tags: ['🎵 音楽', '🎨 アート', '☕ カフェ'] },
+            { id: 2, name: '陽子', age: 25, compatibility: 92, emotion: 'relax', tags: ['📚 読書', '🧘 ヨガ', '🌿 自然'] },
+            { id: 3, name: '彩花', age: 27, compatibility: 85, emotion: 'excited', tags: ['🎬 映画', '🍜 グルメ', '✈️ 旅行'] },
+            { id: 4, name: '結衣', age: 24, compatibility: 88, emotion: 'happy', tags: ['🎮 ゲーム', '🎨 デザイン', '📸 写真'] },
+            { id: 5, name: '凛', age: 28, compatibility: 94, emotion: 'relax', tags: ['🧘 瞑想', '🍵 茶道', '🌸 和文化'] },
+            { id: 6, name: '菜々', age: 26, compatibility: 86, emotion: 'excited', tags: ['🎤 カラオケ', '💃 ダンス', '🎪 イベント'] }
+        ];
+
+        let currentProfileIndex = 0;
+        let matches = [];
+
+        // カード生成
+        function createProfileCard(profile) {
+            const card = document.createElement('div');
+            card.className = 'profile-card';
+            
+            const emotionEmoji = profile.emotion === 'happy' ? '😊' : 
+                                 profile.emotion === 'relax' ? '😌' : '🔥';
+            
+            card.innerHTML = `
+                <div class="profile-image">
+                    ${emotionEmoji}
+                    <div class="quantum-badge">
+                        <span class="quantum-pulse-badge"></span>
+                        量子解析済
+                    </div>
+                    <div class="compatibility-overlay">
+                        <div class="compatibility-value">${profile.compatibility}%</div>
+                        <div class="compatibility-label">量子相性</div>
+                    </div>
+                </div>
+                <div class="profile-info">
+                    <div class="profile-name">${profile.name}, ${profile.age}</div>
+                    <div class="compatibility-meter">
+                        <div class="meter-label">感情コンパチビリティ</div>
+                        <div class="meter-bar">
+                            <div class="meter-fill" style="width: ${profile.compatibility}%">
+                                <div class="meter-particles"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-tags">
+                        ${profile.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // カード読み込み
+        function loadCards() {
+            const cardStack = document.getElementById('cardStack');
+            cardStack.innerHTML = '';
+            
+            for (let i = 0; i < Math.min(3, profiles.length - currentProfileIndex); i++) {
+                const profile = profiles[currentProfileIndex + i];
+                const card = createProfileCard(profile);
+                
+                card.style.transform = `scale(${1 - i * 0.05}) translateY(${i * 10}px)`;
+                card.style.zIndex = 100 - i;
+                
+                if (i === 0) {
+                    setupSwipe(card);
+                }
+                
+                cardStack.appendChild(card);
+            }
+        }
+
+        // スワイプ機能
+        function setupSwipe(card) {
+            let startX = 0;
+            let currentX = 0;
+            let isDragging = false;
+
+            card.addEventListener('mousedown', startDrag);
+            card.addEventListener('touchstart', startDrag);
+
+            function startDrag(e) {
+                isDragging = true;
+                startX = e.type === 'mousedown' ? e.clientX : e.touches[0].clientX;
+                
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('touchmove', drag);
+                document.addEventListener('mouseup', endDrag);
+                document.addEventListener('touchend', endDrag);
+            }
+
+            function drag(e) {
+                if (!isDragging) return;
+                
+                currentX = e.type === 'mousemove' ? e.clientX : e.touches[0].clientX;
+                const deltaX = currentX - startX;
+                const rotation = deltaX * 0.1;
+                
+                card.style.transform = `translateX(${deltaX}px) rotate(${rotation}deg)`;
+                card.style.transition = 'none';
+            }
+
+            function endDrag() {
+                if (!isDragging) return;
+                isDragging = false;
+                
+                const deltaX = currentX - startX;
+                
+                if (Math.abs(deltaX) > 100) {
+                    const direction = deltaX > 0 ? 'like' : 'nope';
+                    animateSwipe(card, direction);
+                } else {
+                    card.style.transition = 'transform 0.3s ease';
+                    card.style.transform = '';
+                }
+                
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('touchmove', drag);
+                document.removeEventListener('mouseup', endDrag);
+                document.removeEventListener('touchend', endDrag);
+            }
+        }
+
+        // スワイプアニメーション
+        function animateSwipe(card, direction) {
+            const distance = direction === 'like' ? 1000 : -1000;
+            card.style.transition = 'transform 0.5s ease';
+            card.style.transform = `translateX(${distance}px) rotate(${distance > 0 ? 30 : -30}deg)`;
+            
+            setTimeout(() => {
+                card.remove();
+                
+                if (direction === 'like') {
+                    const profile = profiles[currentProfileIndex];
+                    matches.push(profile);
+                    
+                    if (Math.random() > 0.3) {
+                        showMatchModal(profile);
+                    }
+                }
+                
+                currentProfileIndex++;
+                loadCards();
+                
+                if (currentProfileIndex >= profiles.length) {
+                    showEmptyState();
+                }
+            }, 500);
+        }
+
+        // ボタンスワイプ
+        function swipeCard(action) {
+            const card = document.querySelector('.profile-card');
+            if (!card) return;
+            
+            const direction = action === 'like' || action === 'superlike' ? 'like' : 'nope';
+            animateSwipe(card, direction);
+        }
+
+        // マッチモーダル
+        function showMatchModal(profile) {
+            document.getElementById('matchedName').textContent = profile.name;
+            document.getElementById('matchedScore').textContent = profile.compatibility + '%';
+            document.getElementById('matchModal').classList.add('active');
+        }
+
+        function closeMatchModal() {
+            document.getElementById('matchModal').classList.remove('active');
+        }
+
+        // 情報モーダル
+        function showInfo() {
+            document.getElementById('infoModal').classList.add('active');
+        }
+
+        function closeInfoModal() {
+            document.getElementById('infoModal').classList.remove('active');
+        }
+
+        // 空状態
+        function showEmptyState() {
+            const cardStack = document.getElementById('cardStack');
+            cardStack.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">✨</div>
+                    <div class="empty-title">すべてのカードを見ました</div>
+                    <div class="empty-text">新しいプロフィールが追加されるまでお待ちください</div>
+                </div>
+            `;
+        }
+
+        // タブ切り替え
+        document.querySelectorAll('.tab-item').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetPage = tab.dataset.page;
+                
+                document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+                document.getElementById(targetPage).classList.add('active');
+            });
+        });
+
+        // フィルター
+        document.querySelectorAll('.filter-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+            });
+        });
+
+        // 初期化
+        initQuantumBackground();
+        loadCards();
+        generateWaveform('waveCanvas');
+        generateWaveform('historyWave');
+        
+        // 定期的な波形更新
+        setInterval(() => {
+            generateWaveform('waveCanvas');
+        }, 3000);
+    </script>
+</body>
+</html>
